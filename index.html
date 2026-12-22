@@ -100,7 +100,16 @@ const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.tar
 document.querySelectorAll('section>*').forEach(el=>seen.observe(el));
 const arrows=document.querySelectorAll('.arrow');let cur=-1;
 arrows.forEach(b=>b.onclick=()=>{cur=(cur+ +b.dataset.d+3)%3;document.querySelectorAll('section')[cur+1].scrollIntoView({behavior:'smooth'});pick(cur,true)});
-addEventListener('scroll',()=>{const hide=$('order').getBoundingClientRect().top<innerHeight*.6;$('bar').style.display=hide?'none':'flex';arrows.forEach(b=>b.style.display=hide?'none':'')});
+const homeSection=document.querySelector('body>section');
+const updateNavVisibility=()=>{
+  const onHome=homeSection.getBoundingClientRect().bottom>innerHeight*.55;
+  const onCheckout=$('order').getBoundingClientRect().top<innerHeight*.6;
+  const showControls=!onHome&&!onCheckout;
+  $('bar').style.display=showControls?'flex':'none';
+  arrows.forEach(b=>b.style.display=showControls?'':'none');
+};
+addEventListener('scroll',updateNavVisibility,{passive:true});
+updateNavVisibility();
 try{
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),col=c=>new T.Color(c).convertSRGBToLinear(),rnd=(a,b)=>a+Math.random()*(b-a);
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
