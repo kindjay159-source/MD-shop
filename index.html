@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px);scroll-snap-type:y mandatory;scroll-padding-top:0}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:#3a0d12;color:#fff3dc;font:400 17px/1.45 Hind,system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-section{position:relative;z-index:1;scroll-snap-align:start;scroll-snap-stop:always;height:100svh;min-height:100svh;padding:28px 20px 80px;max-width:620px;margin:auto;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+section{position:relative;z-index:1;min-height:100vh;padding:28px 20px 100px;max-width:620px;margin:auto;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
 h1,h2{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 8px;text-shadow:0 3px 16px #000a}
 h1{font-size:clamp(3rem,13vw,5rem)}h2{font-size:2.6rem}p{margin:0;text-shadow:0 2px 8px #000}
 .card,form{background:#1c0709cc;backdrop-filter:blur(10px);border:1px solid #f4b94266;border-radius:20px;padding:16px}
@@ -24,9 +24,9 @@ a.send{display:block;background:#25a366;color:#fff}
 #bar a{flex:1;box-shadow:0 8px 24px #0008}
 #msg{color:#ffb4a8}
 html,body{overflow-x:hidden}
-.arrow{position:fixed;z-index:2;top:61%;width:46px;min-width:46px;height:46px;padding:0;font-size:2rem;box-shadow:0 6px 18px #0008}
+.arrow{position:fixed;z-index:2;top:68%;width:46px;min-width:46px;height:46px;padding:0;font-size:2rem;box-shadow:0 6px 18px #0008}
 .card{cursor:pointer}
-.scroll-cue{align-self:center;display:flex;flex-direction:column;align-items:center;gap:7px;margin-bottom:0;color:#ffe3a0;text-decoration:none;font-weight:600;text-shadow:0 2px 10px #000;}
+.scroll-cue{align-self:center;display:flex;flex-direction:column;align-items:center;gap:7px;color:#ffe3a0;text-decoration:none;font-weight:600;letter-spacing:.12em;font-size:.82rem;text-shadow:0 2px 10px #000;}
 .scroll-cue .chevrons{font-size:2rem;line-height:.8;animation:scrollNudge 1.25s ease-in-out infinite}
 @keyframes scrollNudge{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(11px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.scroll-cue .chevrons{animation:none}}
@@ -186,27 +186,6 @@ const ease=x=>x*x*(3-2*x),at=V(),pos=V();
   chaasSteam.forEach((s,n)=>{const k=(n/26+(still?0:t/4200))%1;s.position.set(Math.sin(k*7+n)*.18*k,1.35+k*1.7,Math.cos(n)*.12);s.scale.setScalar(.25+k*.6);s.material.opacity=Math.sin(k*3.14)*.35});
   R.render(S,cam);requestAnimationFrame(loop)})();
 }catch(e){}
-// After each completed swipe, settle on the nearest full menu screen.
-if('onscrollend' in window){
-  addEventListener('scrollend',()=>{
-    const panels=[...document.querySelectorAll('body>section')];
-    if(!panels.length)return;
-    let nearest=panels[0],distance=Infinity;
-    panels.forEach(panel=>{const d=Math.abs(panel.getBoundingClientRect().top);if(d<distance){distance=d;nearest=panel}});
-    if(distance>3)window.scrollTo({top:window.scrollY+nearest.getBoundingClientRect().top,behavior:'smooth'});
-  },{passive:true});
-}
-// Preserve the customer's current menu section across refreshes and return-from-WhatsApp reloads.
-try {
-  history.scrollRestoration = 'manual';
-  const saveShopPosition = () => sessionStorage.setItem('md-shop-scroll-y', String(window.scrollY));
-  addEventListener('scroll', saveShopPosition, {passive:true});
-  addEventListener('pagehide', saveShopPosition);
-  const savedShopPosition = sessionStorage.getItem('md-shop-scroll-y');
-  if (savedShopPosition !== null) {
-    requestAnimationFrame(() => window.scrollTo(0, Number(savedShopPosition) || 0));
-  }
-} catch (e) {}
 // Refresh the shop when a customer returns to the tab or reopens it from browser history.
 let shopWasHidden=false;
 addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
