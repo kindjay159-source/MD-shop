@@ -104,9 +104,10 @@ const homeSection=document.querySelector('body>section');
 const updateNavVisibility=()=>{
   const onHome=homeSection.getBoundingClientRect().bottom>innerHeight*.55;
   const onCheckout=$('order').getBoundingClientRect().top<innerHeight*.6;
-  const showControls=!onHome&&!onCheckout;
-  $('bar').style.display=showControls?'flex':'none';
-  arrows.forEach(b=>b.style.display=showControls?'':'none');
+  const showArrows=!onCheckout;
+  const showOrderBar=!onHome&&!onCheckout;
+  $('bar').style.display=showOrderBar?'flex':'none';
+  arrows.forEach(b=>b.style.display=showArrows?'':'none');
 };
 addEventListener('scroll',updateNavVisibility,{passive:true});
 updateNavVisibility();
