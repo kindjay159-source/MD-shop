@@ -64,7 +64,32 @@ $('send').onclick=e=>{
   $('msg').textContent=err;
   if(err){e.preventDefault();return}
   const lines=ITEMS.map(([n,p],i)=>qty[i]?`${n} x ${qty[i]} = ₹${p*qty[i]}`:'').filter(Boolean);
-  $('send').href='https://wa.me/918401986641?text='+encodeURIComponent(['New order for MD Shop',...lines,'Total: ₹'+total(),'Name: '+name,'Mobile: '+phone,'Address: '+addr].join('\n'));
+  const message=[
+    '🙏 *MD SHOP – NEW ORDER* 🛍️',
+    '',
+    'Hello! Thank you for ordering with MD Shop. ❤️',
+    '',
+    '━━━━━━━━━━━━━━',
+    '',
+    '📦 *ORDER SUMMARY*',
+    ...lines,
+    '',
+    '━━━━━━━━━━━━━━',
+    '',
+    '💵 *GRAND TOTAL: ₹'+total()+'*',
+    '',
+    '👤 *CUSTOMER INFORMATION*',
+    'Name: '+name,
+    '📞 Mobile: '+phone,
+    '📍 Address: '+addr,
+    '',
+    '━━━━━━━━━━━━━━',
+    '',
+    'Please confirm my order.',
+    '',
+    'Thank you for choosing *MD SHOP*! ❤️'
+  ].join('\n');
+  $('send').href='https://wa.me/918401986641?text='+encodeURIComponent(message);
 };
 const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.15});
 document.querySelectorAll('section>*').forEach(el=>seen.observe(el));
