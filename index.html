@@ -196,6 +196,17 @@ if('onscrollend' in window){
     if(distance>3)window.scrollTo({top:window.scrollY+nearest.getBoundingClientRect().top,behavior:'smooth'});
   },{passive:true});
 }
+// Preserve the customer's current menu section across refreshes and return-from-WhatsApp reloads.
+try {
+  history.scrollRestoration = 'manual';
+  const saveShopPosition = () => sessionStorage.setItem('md-shop-scroll-y', String(window.scrollY));
+  addEventListener('scroll', saveShopPosition, {passive:true});
+  addEventListener('pagehide', saveShopPosition);
+  const savedShopPosition = sessionStorage.getItem('md-shop-scroll-y');
+  if (savedShopPosition !== null) {
+    requestAnimationFrame(() => window.scrollTo(0, Number(savedShopPosition) || 0));
+  }
+} catch (e) {}
 // Refresh the shop when a customer returns to the tab or reopens it from browser history.
 let shopWasHidden=false;
 addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
