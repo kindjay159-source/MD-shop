@@ -30,7 +30,7 @@ html,body{overflow-x:hidden}
 .scroll-cue .chevrons{font-size:2rem;line-height:.8;animation:scrollNudge 1.25s ease-in-out infinite}
 @keyframes scrollNudge{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(11px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.scroll-cue .chevrons{animation:none}}
-@media(prefers-reduced-motion:no-preference){html.motion-ready section>*{opacity:0;transform:translateY(60px) scale(.85);transition:opacity .6s,transform .7s cubic-bezier(.2,1.4,.4,1)}html.motion-ready section>.in{opacity:1;transform:none}}
+section>*{opacity:1;transform:none} @media(prefers-reduced-motion:no-preference){section>*{transition:transform .7s cubic-bezier(.2,1.4,.4,1)}section>.in{transform:translateY(0) scale(1)}}
 </style>
 </head>
 <body>
@@ -96,7 +96,7 @@ $('send').onclick=e=>{
   ].join('\n');
   $('send').href='https://wa.me/918401986641?text='+encodeURIComponent(message);
 };
-if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion-ready');const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.01});document.querySelectorAll('section>*').forEach(el=>seen.observe(el));}
+if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.01});document.querySelectorAll('section>*').forEach(el=>seen.observe(el));}
 const arrows=document.querySelectorAll('.arrow');let cur=-1;
 arrows.forEach(b=>b.onclick=()=>{cur=(cur+ +b.dataset.d+3)%3;document.querySelectorAll('section')[cur+1].scrollIntoView({behavior:'smooth'});pick(cur,true)});
 addEventListener('scroll',()=>{const hide=$('order').getBoundingClientRect().top<innerHeight*.6;$('bar').style.display=hide?'none':'flex';arrows.forEach(b=>b.style.display=hide?'none':'')});
