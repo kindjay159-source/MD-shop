@@ -1,13 +1,146 @@
-MD Shop: Order on WhatsApp
-MD Shop
-Hot chai and loaded sev usal. Scroll to see what’s cooking.
-Chai
-A steaming glass, ordered in two taps.
-Sev usal
-Spicy usal topped with onion, sev and fresh coriander.
-Total: ₹0
-Send order on WhatsApp
-Press send inside WhatsApp to place the order.
-‹
-›
-Go to order: ₹0
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MD Shop: Order on WhatsApp</title>
+<meta name="claude:search" content="MD Shop’s 3D food ordering page. A chai glass and a sev usal bowl move as you browse, and ingredients drop into the bowl. Customers pick quantities and send the order on WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#3a0d12;color:#fff3dc;font:400 17px/1.45 Hind,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+section{position:relative;z-index:1;min-height:100vh;padding:28px 20px 100px;max-width:620px;margin:auto;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+h1,h2{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 8px;text-shadow:0 3px 16px #000a}
+h1{font-size:clamp(3rem,13vw,5rem)}h2{font-size:2.6rem}p{margin:0;text-shadow:0 2px 8px #000}
+.card,form{background:#1c0709cc;backdrop-filter:blur(10px);border:1px solid #f4b94266;border-radius:20px;padding:16px}
+.card{display:flex;justify-content:space-between;align-items:center}
+button,a.btn{font:600 1.15rem Hind,system-ui;border:0;border-radius:40px;background:#f4b942;color:#2a0b0e;min-width:46px;min-height:46px;padding:8px 18px;cursor:pointer;text-decoration:none;text-align:center}
+output{display:inline-block;width:36px;text-align:center}
+input,textarea{width:100%;margin:6px 0;padding:12px;font:inherit;border:1px solid #f4b94288;border-radius:12px;background:#0006;color:#fff3dc}
+a.send{display:block;background:#25a366;color:#fff}
+#bar{position:fixed;z-index:2;left:16px;right:16px;bottom:0;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:588px;margin-inline:auto;display:flex}
+#bar a{flex:1;box-shadow:0 8px 24px #0008}
+#msg{color:#ffb4a8}
+html,body{overflow-x:hidden}
+.arrow{position:fixed;z-index:2;top:68%;width:46px;min-width:46px;height:46px;padding:0;font-size:2rem;box-shadow:0 6px 18px #0008}
+.card{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){section>*{opacity:0;transform:translateY(60px) scale(.85);transition:opacity .6s,transform .7s cubic-bezier(.2,1.4,.4,1)}section>.in{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<section><div><h1>MD Shop</h1><p>Hot chai and loaded sev usal. Scroll to see what’s cooking.</p></div></section>
+<section><div><h2>Chai</h2><p>A steaming glass, ordered in two taps.</p></div><div class="card" data-i="0"></div></section>
+<section><div><h2>Sev usal</h2><p>Spicy usal topped with onion, sev and fresh coriander.</p></div><div class="card" data-i="1"></div></section>
+<section id="order"><form onsubmit="return false">
+<h2 id="total">Total: ₹0</h2>
+<input id="name" placeholder="Your name" autocomplete="name">
+<input id="phone" placeholder="Mobile number (10 digits)" inputmode="numeric" autocomplete="tel">
+<textarea id="addr" placeholder="Delivery address" rows="3"></textarea>
+<a class="btn send" id="send" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
+<p id="msg" role="alert"></p><p>Press send inside WhatsApp to place the order.</p>
+</form></section>
+<button class="arrow" style="left:10px" data-d="-1" aria-label="Previous animation">‹</button>
+<button class="arrow" style="right:10px" data-d="1" aria-label="Next animation">›</button>
+<div id="bar"><a class="btn" href="#order" id="go">Go to order: ₹0</a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const ITEMS=[["Chai (tea)",10],["Sev usal (full dish)",60]],qty=[0,0],$=id=>document.getElementById(id);
+const total=()=>ITEMS.reduce((s,[,p],i)=>s+p*qty[i],0);
+let pick=()=>{};
+const pop=el=>el.animate&&el.animate([{scale:1},{scale:1.08},{scale:1}],350);
+document.querySelectorAll('.card').forEach(d=>{
+  const i=+d.dataset.i,[n,p]=ITEMS[i];
+  d.innerHTML=`<div><b>${n}</b><br>₹${p}</div><div><button aria-label="Remove one">−</button><output>0</output><button aria-label="Add one">+</button></div>`;
+  const [m,a]=d.querySelectorAll('button');
+  d.onclick=e=>{if(!e.target.closest('button'))pick(i,false)};
+  const set=v=>{const up=v>qty[i];qty[i]=Math.max(0,v);if(up){pick(i,true);pop(d);pop($('go'))}d.querySelector('output').textContent=qty[i];$('total').textContent='Total: ₹'+total();$('go').textContent='Go to order: ₹'+total();$('msg').textContent=''};
+  m.onclick=()=>set(qty[i]-1);a.onclick=()=>set(qty[i]+1);
+});
+$('send').onclick=e=>{
+  const name=$('name').value.trim(),phone=$('phone').value.replace(/\D/g,'').slice(-10),addr=$('addr').value.trim();
+  const err=!total()?'Add at least one item.':!name?'Enter your name.':phone.length<10?'Enter a 10-digit mobile number.':!addr?'Enter your delivery address.':'';
+  $('msg').textContent=err;
+  if(err){e.preventDefault();return}
+  const lines=ITEMS.map(([n,p],i)=>qty[i]?`${n} x ${qty[i]} = ₹${p*qty[i]}`:'').filter(Boolean);
+  $('send').href='https://wa.me/918401986641?text='+encodeURIComponent(['New order for MD Shop',...lines,'Total: ₹'+total(),'Name: '+name,'Mobile: '+phone,'Address: '+addr].join('\n'));
+};
+const seen=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.15});
+document.querySelectorAll('section>*').forEach(el=>seen.observe(el));
+const arrows=document.querySelectorAll('.arrow');let cur=-1;
+arrows.forEach(b=>b.onclick=()=>{cur=(cur+ +b.dataset.d+2)%2;document.querySelectorAll('section')[cur+1].scrollIntoView({behavior:'smooth'});pick(cur,true)});
+addEventListener('scroll',()=>{const hide=$('order').getBoundingClientRect().top<innerHeight*.6;$('bar').style.display=hide?'none':'flex';arrows.forEach(b=>b.style.display=hide?'none':'')});
+try{
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),col=c=>new T.Color(c).convertSRGBToLinear(),rnd=(a,b)=>a+Math.random()*(b-a);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const S=new T.Scene();S.background=col('#3a0d12');S.fog=new T.Fog(col('#3a0d12'),12,24);
+const cam=new T.PerspectiveCamera(36,1,.1,60);
+const env=new T.Scene();[[0,6,0,8,'#fff6e0'],[-6,2,2,3,'#ffd9a0'],[6,3,-2,3,'#bcd4ff']].forEach(([x,y,z,s,c])=>{const m=new T.Mesh(new T.BoxGeometry(s,s,s),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);env.add(m)});
+S.environment=new T.PMREMGenerator(R).fromScene(env,.04).texture;
+S.add(new T.HemisphereLight(0xfff0d8,0x301008,.5));
+const sun=new T.DirectionalLight(0xffe2b0,1.8);sun.position.set(-4,7,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;S.add(sun);
+const mat=(c,r=.6,m=0,o={})=>new T.MeshStandardMaterial(Object.assign({color:col(c),roughness:r,metalness:m},o));
+const put=(g,m,x=0,y=0,z=0,p=S)=>{const k=new T.Mesh(g,m);k.position.set(x,y,z);k.castShadow=k.receiveShadow=true;p.add(k);return k};
+const lathe=(pts,m,p)=>put(new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),64),m,0,0,0,p);
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
+const wood=tex(512,512,g=>{g.fillStyle='#6b3a1f';g.fillRect(0,0,512,512);for(let i=0;i<700;i++){g.strokeStyle=`rgba(${Math.random()<.5?'30,12,4':'170,105,55'},.25)`;g.lineWidth=rnd(1,4);const y=rnd(0,512);g.beginPath();g.moveTo(0,y);g.bezierCurveTo(170,y+rnd(-9,9),340,y+rnd(-9,9),512,y);g.stroke()}});
+put(new T.CylinderGeometry(5,5,.3,64),mat('#ffffff',.55,0,{map:wood}),0,-.16);
+const chai=new T.Group();chai.position.set(-1.45,0,.4);S.add(chai);
+lathe([[0,.02],[.45,.02],[.85,.12],[.9,.17],[.82,.16],[.45,.08],[0,.08]],mat('#d8d8d8',.22,1),chai);
+const tea=lathe([[0,.1],[.36,.1],[.39,.2],[.5,1.3],[0,1.3]],mat('#b97a45',.25),chai);
+lathe([[0,.09],[.4,.09],[.43,.2],[.57,1.6],[.54,1.6],[.4,.22],[0,.18]],new T.MeshPhysicalMaterial({color:0xffffff,roughness:.03,transparent:true,opacity:.24,clearcoat:1,side:T.DoubleSide,depthWrite:false}),chai);
+const bowl=new T.Group();bowl.position.set(1.15,0,-.2);S.add(bowl);
+lathe([[0,.03],[.7,.03],[1.15,.35],[1.38,.78],[1.45,.8],[1.32,.82],[1.08,.45],[.65,.16],[0,.14]],mat('#cfd2d4',.2,1,{side:T.DoubleSide}),bowl);
+const layers=[0,1,2,3].map(()=>{const g=new T.Group();bowl.add(g);return g});
+const scatter=(geo,m,n,rad,y,h,p)=>{for(let i=0;i<n;i++){const a=rnd(0,6.28),d=Math.sqrt(Math.random())*rad,k=put(geo,m,Math.cos(a)*d,y+rnd(0,h)*(1-d/rad*.5),Math.sin(a)*d,p);k.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3))}};
+put(new T.CylinderGeometry(1.06,.72,.3,48),mat('#7e1f06',.35),0,.45,0,layers[0]);
+scatter(new T.SphereGeometry(.085,10,8),mat('#d99b2b',.4),110,1,.56,.1,layers[0]);
+scatter(new T.BoxGeometry(.09,.09,.09),mat('#e7c6d8',.35),70,.75,.62,.08,layers[1]);
+const strand=new T.TubeGeometry(new T.CatmullRomCurve3([V(-.17,0,0),V(-.05,.04,.05),V(.06,-.02,-.04),V(.17,.02,.02)]),10,.016,5);
+scatter(strand,mat('#f2b01e',.45),320,.72,.66,.26,layers[2]);
+const leaf=new T.CircleGeometry(.055,7);scatter(leaf,mat('#3f8f2a',.6,0,{side:T.DoubleSide}),45,.6,.9,.1,layers[3]);
+layers.forEach(g=>g.children.forEach(m=>{m.userData={y:m.position.y,d:Math.random()*350}}));
+const lemon=put(new T.CylinderGeometry(.34,.34,.3,24,1,false,0,1.3),mat('#e9d33f',.4),2.3,.16,1.1);lemon.rotation.y=2;
+const puff=tex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+const steam=Array.from({length:26},(_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false}));chai.add(s);return s});
+const stream=put(new T.CylinderGeometry(.09,.12,2.4,16),mat('#d8934f',.25,0,{emissive:col('#5a2c10')}),0,2.3,0,chai);stream.visible=false;
+const Z=[[V(-1.45,2.3,4),V(-1.45,.85,.4)],[V(1.15,4,4.4),V(1.15,.7,-.2)]],added=[-1e5,-1e5];
+let focus=null,until=0,zoom=0,zi=0;
+pick=(i,add)=>{const now=performance.now();focus=i;zi=i;until=now+4000;if(add&&now-added[i]>2300)added[i]=now+350};
+const ray=new T.Raycaster();
+addEventListener('click',e=>{if(e.target.closest('.card,form,a,button'))return;
+  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);
+  const hit=ray.intersectObjects([chai,bowl],true)[0];if(!hit)return;
+  let o=hit.object;while(o!==chai&&o!==bowl)o=o.parent;pick(o===chai?0:1,false)});
+addEventListener('wheel',()=>focus=null,{passive:true});addEventListener('touchmove',()=>focus=null,{passive:true});
+const K=[[V(0,5,9.5),V(0,1.5,0)],[V(-1,3,5.6),V(-1.45,.9,.4)],[V(1.6,4.6,6.4),V(1.15,.9,-.2)],[V(0,7,10),V(0,0,0)]];
+const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let p=0,mx=0;
+addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5);
+const ease=x=>x*x*(3-2*x),at=V(),pos=V();
+(function loop(t=0){
+  const goal=Math.min(3,scrollY/(document.documentElement.scrollHeight-innerHeight||1)*3);p+=(goal-p)*(still?1:.07);
+  const i=Math.min(2,Math.floor(p)),f=ease(p-i);
+  pos.lerpVectors(K[i][0],K[i+1][0],f);at.lerpVectors(K[i][1],K[i+1][1],f);
+  if(focus!==null&&t>until)focus=null;
+  zoom+=((focus!==null?1:0)-zoom)*(still?1:.08);
+  pos.lerp(Z[zi][0],zoom);at.lerp(Z[zi][1],zoom);
+  chai.rotation.y=p*2;bowl.rotation.y=p*.9;
+  pos.sub(at).multiplyScalar(Math.max(1,.85/cam.aspect)).add(at);if(!still)pos.x+=mx*.8;
+  cam.position.copy(pos);cam.lookAt(at);
+  const w=t-added[1],out=w<0?Math.min(1,-w/350):0;
+  layers.forEach((g,n)=>g.children.forEach(m=>{const u=m.userData,k=(w-n*350-u.d)/500;
+    if(w<0){m.visible=true;m.position.y=u.y;m.scale.setScalar(Math.max(.01,out));return}
+    m.visible=k>0;const e=Math.min(1,Math.max(.01,k));
+    if(m.geometry.type==='CylinderGeometry'){m.scale.set(e,1,e);m.position.y=u.y}
+    else{m.scale.setScalar(1);m.position.y=u.y+3*(1-e*e)}}));
+  const c=t-added[0],q=Math.min(1,Math.max(0,c/2400)),fill=Math.max(.02,c<0?Math.min(1,-c/350):q);
+  tea.scale.y=fill;tea.position.y=.1*(1-fill);stream.visible=q>0&&q<1;stream.scale.x=stream.scale.z=1+Math.sin(t/60)*.15;
+  steam.forEach((s,n)=>{const k=(n/26+(still?0:t/4200))%1;s.position.set(Math.sin(k*7+n)*.18*k,1.35+k*1.7,Math.cos(n)*.12);s.scale.setScalar(.25+k*.6);s.material.opacity=Math.sin(k*3.14)*.35});
+  R.render(S,cam);requestAnimationFrame(loop)})();
+}catch(e){}
+</script>
+</body>
+</html>
