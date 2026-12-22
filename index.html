@@ -23,7 +23,7 @@ a.send{display:block;background:#25a366;color:#fff}
 #bar{position:fixed;z-index:2;left:16px;right:16px;bottom:0;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:588px;margin-inline:auto;display:flex}
 #bar a{flex:1;box-shadow:0 8px 24px #0008}
 #msg{color:#ffb4a8}
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}body{min-height:100%;}canvas{pointer-events:none}section{touch-action:pan-y;}
 .arrow{position:fixed;z-index:2;top:68%;width:46px;min-width:46px;height:46px;padding:0;font-size:2rem;box-shadow:0 6px 18px #0008}
 .card{cursor:pointer}
 .scroll-cue{align-self:center;display:flex;flex-direction:column;align-items:center;gap:7px;color:#ffe3a0;text-decoration:none;font-weight:600;letter-spacing:.12em;font-size:.82rem;text-shadow:0 2px 10px #000;}
@@ -35,7 +35,7 @@ html,body{overflow-x:hidden}
 </head>
 <body>
 <section><div><h1>MD SHOP</h1><p><strong>A little comfort, served fresh.</strong><br>Fresh chai. Loaded sev usal. Made to satisfy.</p></div><a class="scroll-cue" href="#chai" aria-label="Scroll down to choose your items"><span>SCROLL TO EXPLORE</span><span class="chevrons">⌄<br>⌄</span></a></section>
-<section id="chai"><div><h2>The Perfect Cup</h2><p>Fresh, hot chai to brighten your day. Choose your quantity below.</p></div><div class="card" data-i="0"></div></section>
+<section id="chai"><div><h2>The Perfect Cup</h2><p>Fresh, hot chai to brighten your day. Choose your quantity below.</p></div><div class="card" data-i="0"></div><a class="scroll-cue" href="#order" aria-label="Scroll down to sev usal and ordering"><span>KEEP SCROLLING FOR MORE</span><span class="chevrons">⌄<br>⌄</span></a></section>
 <section><div><h2>A Taste of Vadodara</h2><p>Spicy, flavourful sev usal, loaded with delicious toppings. Choose your quantity below.</p></div><div class="card" data-i="1"></div></section>
 <section id="order"><form onsubmit="return false">
 <h2>Make It Yours</h2><p>Choose your favourites and place your order on WhatsApp.</p><h2 id="total">Total: ₹0</h2>
