@@ -176,6 +176,10 @@ const ease=x=>x*x*(3-2*x),at=V(),pos=V();
   chaasSteam.forEach((s,n)=>{const k=(n/26+(still?0:t/4200))%1;s.position.set(Math.sin(k*7+n)*.18*k,1.35+k*1.7,Math.cos(n)*.12);s.scale.setScalar(.25+k*.6);s.material.opacity=Math.sin(k*3.14)*.35});
   R.render(S,cam);requestAnimationFrame(loop)})();
 }catch(e){}
+// Refresh the shop when a customer returns to the tab or reopens it from browser history.
+let shopWasHidden=false;
+addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)shopWasHidden=true;else if(shopWasHidden){shopWasHidden=false;location.reload()}});
 </script>
 </body>
 </html>
