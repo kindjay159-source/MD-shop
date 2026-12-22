@@ -198,10 +198,10 @@ const ease=x=>x*x*(3-2*x),at=V(),pos=V();
   tea.scale.y=fill;tea.position.y=.1*(1-fill);stream.visible=q>0&&q<1;stream.scale.x=stream.scale.z=1+Math.sin(t/60)*.15;
   const c2=t-added[2],q2=Math.min(1,Math.max(.02,c2/2400));chaasTea.scale.y=q2;chaasTea.position.y=.1*(1-q2);chaasStream.visible=q2>0&&q2<1;
   const sprinkleTime=c2-2400;
-  const sprinkleActive=sprinkleTime>=0&&sprinkleTime<1900;
   [...cuminSeeds,...saltGrains].forEach(item=>{
-    const progress=Math.max(0,Math.min(1,(sprinkleTime-item.delay)/650));
-    item.mesh.visible=sprinkleActive&&sprinkleTime>=item.delay;
+    const elapsed=sprinkleTime-item.delay;
+    const progress=Math.max(0,Math.min(1,elapsed/650));
+    item.mesh.visible=elapsed>=0&&progress<1;
     item.mesh.position.set(item.x,1.95-progress*.57+Math.sin(t/180+item.delay)*.012,item.z);
   });
   steam.forEach((s,n)=>{const k=(n/26+(still?0:t/4200))%1;s.position.set(Math.sin(k*7+n)*.18*k,1.35+k*1.7,Math.cos(n)*.12);s.scale.setScalar(.25+k*.6);s.material.opacity=Math.sin(k*3.14)*.35});
