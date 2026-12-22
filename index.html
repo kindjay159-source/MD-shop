@@ -50,7 +50,7 @@ html,body{overflow-x:hidden}
 <div id="bar"><a class="btn" href="#order" id="go">Go to order: ₹0</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const ITEMS=[["Chai (tea)",10],["Sev usal (full dish)",60]],qty=[0,0],$=id=>document.getElementById(id);
+const ITEMS=[["Chai (tea)",10],["Sev usal (full dish)",70]],qty=[0,0],$=id=>document.getElementById(id);
 const total=()=>ITEMS.reduce((s,[,p],i)=>s+p*qty[i],0);
 let pick=()=>{};
 const pop=el=>el.animate&&el.animate([{scale:1},{scale:1.08},{scale:1}],350);
